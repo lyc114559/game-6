@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>驿道碎片：商队与信鸽</title>
+<style>
+  :root{--ink:#21343a;--paper:#fff9e9;--paper2:#fffdf7;--sky:#bce9f0;--grass:#91c57a;--road:#d5ad78;--roadline:#f7e9c9;--accent:#c95d40;--teal:#317d7c;--gold:#d99828;--brown:#855237;--line:#dcc38d;--shadow:0 12px 30px rgba(67,48,22,.16)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,#8fcdda 0 14%,#d6f0dd 14% 100%);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink)}
+  button{font:inherit}
+  .app{width:min(1180px,calc(100% - 28px));margin:18px auto 38px}
+  .titlebar{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:12px;color:#183b42}.titlebar h1{margin:0;font-size:clamp(25px,4vw,38px);letter-spacing:.06em}.subtitle{margin:5px 0 0;font-weight:800;opacity:.85}.badge{white-space:nowrap;background:rgba(255,253,245,.9);border:2px solid rgba(39,95,98,.16);border-radius:999px;padding:8px 12px;font-weight:900;box-shadow:0 5px 12px rgba(0,0,0,.07)}
+  .game-shell{background:var(--paper);border:3px solid rgba(123,82,34,.28);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+  .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 5px 12px}.chapter{font-weight:950;color:#87452e;letter-spacing:.07em}.progress{display:flex;gap:8px;align-items:center}.dot{width:13px;height:13px;border-radius:50%;border:2px solid #a56f47;background:#fff6d9}.dot.on{background:var(--gold)}
+
+  .scene{position:relative;overflow:hidden;height:390px;border-radius:18px;border:3px solid #9fc4ac;background:linear-gradient(#a9e2ee 0 48%,#93c67c 48% 100%);isolation:isolate;transition:box-shadow .35s ease,border-color .35s ease}.scene.zoomed{border-color:#5d99a1;box-shadow:inset 0 0 0 4px rgba(104,176,181,.18), inset 0 -28px 44px rgba(255,255,255,.12)}.scene.arrived .caravan{transform:translateX(-100%)}.scene.arrived .pigeon{transform:translateX(-100%)}.cloud{position:absolute;width:132px;height:37px;border-radius:999px;background:rgba(255,255,255,.74)}.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}.cloud:before{width:55px;height:55px;left:20px;bottom:8px}.cloud:after{width:67px;height:67px;right:17px;bottom:4px}.c1{top:52px;left:8%;transform:scale(.84)}.c2{top:91px;right:9%;transform:scale(1.05)}.hills{position:absolute;left:-4%;right:-4%;height:165px;bottom:115px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#79ad6a;opacity:.72}.hills:after{content:"";position:absolute;width:47%;height:130px;right:2%;bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;background:#6ca05f}
+  .road{position:absolute;left:4%;right:4%;bottom:48px;height:102px;border-radius:54% 46% 0 0/30% 30% 0 0;background:var(--road);transform:perspective(420px) rotateX(58deg);transform-origin:bottom;z-index:2;transition:filter .35s ease,box-shadow .35s ease}.road:after{content:"";position:absolute;left:7%;right:7%;top:41%;border-top:5px dashed var(--roadline);opacity:.9}.scene.zoomed .road{filter:saturate(1.06) brightness(1.02);box-shadow:0 0 0 3px rgba(120,177,186,.18), 0 8px 18px rgba(86,109,78,.12)}.road-zoom-overlay{position:absolute;left:9.5%;bottom:48px;width:0;height:102px;border-radius:54% 46% 0 0/30% 30% 0 0;background:linear-gradient(90deg,#e9c58f,#d7a76e);transform:perspective(420px) rotateX(58deg);transform-origin:bottom;z-index:3;opacity:0;pointer-events:none;transition:left .78s cubic-bezier(.22,.8,.2,1),width .78s cubic-bezier(.22,.8,.2,1),opacity .12s ease}.road-zoom-overlay.show{opacity:1}.road-zoom-overlay:after{content:"";position:absolute;left:7%;right:7%;top:41%;border-top:5px dashed #fff3d4;opacity:.96}.scene.camera-zooming .caravan,.scene.camera-zooming .pigeon,.scene.camera-zooming .speed-tag,.scene.camera-zooming .sign{transition:left .78s cubic-bezier(.22,.8,.2,1)}.camera-caption{position:absolute;z-index:20;left:50%;bottom:13px;transform:translateX(-50%) translateY(8px);max-width:min(580px,88%);padding:7px 11px;border-radius:999px;background:rgba(36,82,76,.94);border:2px solid rgba(255,248,218,.8);color:#fffdf1;font-size:13px;font-weight:950;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}.camera-caption.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .market{position:absolute;right:7%;bottom:100px;width:110px;height:92px;z-index:4}.market .awning{position:absolute;left:5px;right:5px;top:27px;height:15px;z-index:3;border:3px solid #8d643d;border-top:0;background:repeating-linear-gradient(90deg,#f6d99a 0 14px,#c96849 14px 28px)}.market-sign{position:absolute;left:50%;top:5px;transform:translateX(-50%);z-index:4;color:#8f4b27;font-size:13px;font-weight:950;letter-spacing:.12em}.roof{position:absolute;left:-4px;right:-4px;top:0;height:28px;background:#ba5640;clip-path:polygon(50% 0,100% 100%,0 100%)}.house{position:absolute;left:8px;right:8px;top:24px;bottom:0;background:#f4e5ba;border:4px solid #8d643d;border-bottom:0;border-radius:3px 3px 0 0}.door{position:absolute;width:24px;height:43px;background:#78503c;left:43px;bottom:0;border-radius:12px 12px 0 0}.window{position:absolute;width:20px;height:20px;background:#9bd4e7;border:3px solid #8d643d;top:41px}.w1{left:20px}.w2{right:20px}.market-label{position:absolute;right:5.7%;bottom:197px;z-index:5;background:#fff7d5;border:2px solid #8d643d;color:#684128;border-radius:7px;padding:3px 7px;font-size:13px;font-weight:900}.sign{position:absolute;left:7%;bottom:117px;z-index:4;color:#65432d;font-weight:900;font-size:14px;transition:left .35s ease}.sign:before{content:attr(data-label);display:block;background:#fff5d6;border:2px solid #805432;border-radius:5px;padding:4px 8px}.sign:after{content:"";position:absolute;width:5px;height:35px;background:#805432;left:22px}
+  .caravan{position:absolute;bottom:85px;left:9.5%;width:99px;height:65px;z-index:8}.camel{position:absolute;left:0;bottom:1px;width:64px;height:36px;background:#b87940;border-radius:42px 27px 16px 13px}.camel:before{content:"";position:absolute;width:21px;height:29px;right:-13px;top:-10px;background:#b87940;border-radius:55% 55% 35% 35%;transform:rotate(16deg)}.camel:after{content:"";position:absolute;width:8px;height:22px;background:#835128;bottom:-16px;left:17px;box-shadow:34px 0 #835128}.rider{position:absolute;left:25px;top:0;width:22px;height:28px;border-radius:49% 49% 38% 38%;background:#276e78;border:3px solid #194f58}.rider:before{content:"";position:absolute;width:21px;height:15px;left:-2px;top:-11px;border-radius:50% 50% 28% 28%;background:#f2c590;border:2px solid #86583d}.rider:after{content:"";position:absolute;width:34px;height:10px;left:-6px;top:-15px;border-radius:50%;background:#573b32}
+  .pigeon{position:absolute;bottom:140px;left:9.5%;width:50px;height:35px;z-index:9;filter:drop-shadow(0 4px 2px rgba(0,0,0,.15))}.pigeon .body{position:absolute;left:15px;top:12px;width:26px;height:18px;background:#eef1f2;border-radius:60% 45% 55% 45%;border:2px solid #5e7784}.pigeon .head{position:absolute;left:7px;top:6px;width:16px;height:16px;background:#eef1f2;border:2px solid #5e7784;border-radius:50%}.pigeon .beak{position:absolute;left:1px;top:11px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:10px solid #e3a72f}.pigeon .wing{position:absolute;left:18px;top:3px;width:25px;height:18px;border-radius:80% 20% 65% 20%;background:#9aaab0;border:2px solid #5e7784;transform:rotate(-25deg);animation:flap .45s infinite alternate}.pigeon .letter{position:absolute;right:-12px;bottom:-11px;width:18px;height:13px;background:#fff4d6;border:1px solid #9d6a3f;transform:rotate(10deg)}@keyframes flap{to{transform:rotate(14deg) translateY(-5px)}}
+  .speed-tag{position:absolute;z-index:10;font-size:12px;font-weight:900;background:#fff9e7;border:2px solid #8d663e;border-radius:999px;padding:4px 7px;box-shadow:0 3px 5px rgba(0,0,0,.08)}.caravan-tag{bottom:149px}.pigeon-tag{bottom:191px}
+  .spark{position:absolute;z-index:15;border:0;background:transparent;cursor:pointer;display:none;transform:translate(-50%,-50%);padding:0}.spark .inner{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff0a7;border:3px solid #d58e27;box-shadow:0 0 0 6px rgba(255,229,127,.34),0 0 24px rgba(255,234,117,.95);font-size:23px;animation:pulse 1s infinite alternate}.spark span:last-child{position:absolute;top:54px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#684128;font-size:12px;font-weight:950;text-shadow:0 1px #fff}@keyframes pulse{to{transform:scale(1.13)}}
+  .scene-note{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:14;width:min(650px,90%);text-align:center;background:rgba(255,253,242,.94);border:2px solid #dbb771;border-radius:14px;padding:9px 14px;font-weight:850;box-shadow:0 4px 13px rgba(74,54,22,.12)}.scene-note strong{color:#b14e36}
+
+  .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:900;color:#fff;background:var(--teal);box-shadow:0 3px 0 #1e585b;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(2px);box-shadow:none}.btn.secondary{background:#c76845;box-shadow:0 3px 0 #914126}.btn.gold{background:#d69627;box-shadow:0 3px 0 #9b6818}.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}.move-control{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.move-btn{min-width:145px}.move-btn.moving{background:#b14f36;box-shadow:0 3px 0 #7b3625}.move-hint,.tip{font-size:13px;line-height:1.5;font-weight:750}
+
+  .interaction-row{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}.panel{background:var(--paper2);border:2px solid #dfc796;border-radius:16px;padding:14px}.panel h2{font-size:17px;margin:0 0 10px;color:#7d472d}.fragment-list{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}.fragment{border:2px solid #c6a36b;background:linear-gradient(135deg,#fffdf6,#f6dfab);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:850;box-shadow:0 3px 0 #d4b77f;cursor:grab;user-select:none;transition:.15s}.fragment:hover{transform:translateY(-2px)}.fragment.locked{opacity:.42;filter:grayscale(.5);cursor:default}.fragment.small{font-size:12px;padding:6px 8px}.fragment.formula{background:linear-gradient(135deg,#e5f5ef,#bfe1d5);border-color:#74a998;box-shadow:0 3px 0 #8ab7a9}.fragment.key{background:linear-gradient(135deg,#fff5b8,#f4ce62);border-color:#c79028;box-shadow:0 3px 0 #b37a1d}
+  .board{display:grid;gap:8px;transition:.22s}.board.complete{padding:6px;border:2px solid #61a27d;border-radius:14px;background:#eff9ee;box-shadow:0 0 0 4px rgba(97,162,125,.12)}.dropzone{min-height:56px;border:2px dashed #b9925b;border-radius:13px;padding:8px;background:#fffaf0}.dropzone.active{border-style:solid;border-color:#2c7d77;background:#e3f6ee}.dropzone h3{font-size:12px;margin:0 0 5px;color:#7f5a38}.dropzone .hint{font-size:12px;opacity:.74}.placed{display:inline-block;margin:3px 4px 0 0}.board-note{margin:9px 0 0;font-size:12px;font-weight:750;color:#6e533f}
+
+  .time-panel{margin-top:14px}.timeline-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.timeline-title h2{margin:0}.time-board{margin-top:10px;background:#fffdf7;border:2px solid #dec990;border-radius:15px;padding:12px}.time-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px}.elapsed-card,.pool-card{border:2px solid #e1c483;border-radius:12px;background:#fff8e9;padding:10px}.elapsed-card small,.pool-card small{display:block;color:#785035;font-weight:900;font-size:12px}.elapsed-value{font-size:23px;line-height:1.2;color:#b55034;font-weight:1000;margin:3px 0 7px}.elapsed-meter{height:13px;overflow:hidden;background:#ecd9ab;border-radius:999px;border:1px solid #c6a15c}.elapsed-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d58e46,#c65e3d);transition:width .12s linear}.pool-total{font-weight:950;color:#286f70;margin-top:5px;font-size:14px}.pool-total strong{font-size:20px;color:#277b7b}.time-lane{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:start;margin:10px 0 0}.lane-label{font-size:13px;font-weight:900;color:#70462f;padding-top:10px}.track{display:flex;gap:7px;flex-wrap:wrap;min-height:58px;border:2px dashed #cbb077;border-radius:10px;background:#fff8e5;padding:7px}.time-piece{display:flex;align-items:center;min-height:38px;max-width:180px;border-radius:9px;background:#4f9a9c;color:#fff;padding:6px 8px;font-size:12px;line-height:1.35;font-weight:900;box-shadow:0 2px 0 #287073}.time-piece.infinity{background:repeating-linear-gradient(135deg,#69b2b0,#69b2b0 8px,#488f94 8px,#488f94 16px)}.meeting-banner{margin-top:9px;padding:9px 11px;border-radius:11px;background:#fff0bd;border:2px solid #e3ad48;color:#7b4825;font-weight:900;display:none}.meeting-banner.show{display:block}.meeting-banner strong{color:#af4a32}
+
+  .answer-card{display:none;margin-top:14px;background:linear-gradient(135deg,#fff8d7,#f5e4aa);border:3px solid #d69d35;border-radius:18px;padding:17px;box-shadow:0 8px 18px rgba(132,93,23,.12)}.answer-card.show{display:block}.answer-card h2{margin:0 0 11px;color:#8f4b27}.equation{display:inline-block;margin:4px 0;padding:8px 10px;border-radius:10px;background:#fffdf6;border:2px solid #d5bd80;font-weight:950}.answer{margin-top:9px;color:#a6432b;font-size:22px;font-weight:1000}.congrats{margin:12px 0 0;padding:10px 12px;background:#fff7d6;border:2px solid #daa240;border-radius:12px;font-weight:950;color:#7b4825}.footer-note{margin:12px 4px 0;font-size:12px;line-height:1.55;color:#65594d}
+  .modal-backdrop{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(23,44,47,.48);z-index:50}.modal-backdrop.show{display:grid}.modal{width:min(520px,100%);border:3px solid #c48e35;border-radius:20px;background:#fff9e7;padding:18px;box-shadow:0 20px 55px rgba(0,0,0,.28)}.modal h2{margin:0 0 8px;color:#87452e}.modal p{font-weight:750;line-height:1.55}.choice-list{display:grid;gap:9px;margin-top:12px}.choice{width:100%;text-align:left;color:#304045;background:#fffdf5;border:2px solid #d6bd87;border-radius:12px;padding:11px 12px;font-weight:900;cursor:pointer}.choice:hover{border-color:#2e817b;background:#ecfbf5}.modal-feedback{min-height:25px;margin:12px 0 0;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:850}.modal-feedback.good{background:#e3f6eb;color:#1f6a4d}.modal-feedback.bad{background:#fff0df;color:#9d4e2c}
+  .toast{position:fixed;z-index:70;left:50%;bottom:24px;transform:translate(-50%,25px);opacity:0;background:#243e40;color:#fff;border-radius:999px;padding:10px 15px;font-size:14px;font-weight:850;box-shadow:0 8px 23px rgba(0,0,0,.2);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:800px){.app{width:min(100% - 16px,1180px);margin:8px auto 28px}.titlebar{align-items:flex-start;flex-direction:column;gap:4px}.badge{font-size:13px}.scene{height:365px}.interaction-row,.time-dashboard{grid-template-columns:1fr}.market{transform:scale(.82);transform-origin:bottom right}.market-label{right:3%;bottom:184px}.caravan{transform:scale(.87);transform-origin:bottom left}.pigeon{transform:scale(.85)}.time-lane,.zoom-row{grid-template-columns:74px 1fr}.zoom-label{font-size:11px}.time-piece{max-width:100%}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="titlebar">
+    <div>
+      <h1>驿道碎片：商队与信鸽</h1>
+      <p class="subtitle">由你控制商队前进；先集齐题目碎片，再在每次相遇后亲手收取信鸽时间。</p>
+    </div>
+    <div class="badge" id="statusBadge">第 1 关 · 收集信息</div>
+  </header>
+
+  <section class="game-shell">
+    <div class="topline">
+      <div class="chapter" id="chapter">任务：准备出发</div>
+      <div class="progress" aria-label="游戏进度"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+    </div>
+
+    <div class="scene" id="scene">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div><div class="road"></div><div class="road-zoom-overlay" id="roadZoomOverlay" aria-hidden="true"></div>
+      <div class="sign" id="routeMarker" data-label="起点"></div>
+      <div class="market" aria-label="终点市集"><div class="roof"></div><div class="house"><span class="market-sign">市集</span></div><div class="awning"></div><div class="door"></div><div class="window w1"></div><div class="window w2"></div></div>
+      <div class="market-label">终点：市集</div>
+      <div class="caravan" id="caravan"><div class="rider"></div><div class="camel"></div></div>
+      <div class="pigeon" id="pigeon"><div class="beak"></div><div class="head"></div><div class="body"></div><div class="wing"></div><div class="letter"></div></div>
+      <div class="speed-tag caravan-tag" id="caravanTag">商队：60 米/分</div>
+      <div class="speed-tag pigeon-tag" id="pigeonTag">信鸽：120 米/分</div>
+      <button class="spark" id="spark" aria-label="拾取碎片"><span class="inner">✦</span><span>点击拾取</span></button>
+      <div class="scene-note" id="sceneNote">第一次相遇点在前方。先沿路集齐除时间碎片外的所有碎片。</div>
+      <div class="camera-caption" id="cameraCaption" aria-live="polite"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn gold" id="startBtn">准备出发</button>
+      <div class="move-control">
+        <button class="btn move-btn" id="moveBtn" disabled>按住前进 →</button>
+        <span class="move-hint">可按住按钮，或按住键盘 <b>→</b> / <b>D</b>；松开就停下。</span>
+      </div>
+      <button class="btn secondary" id="replayBtn">重新开始</button>
+      <button class="btn" id="helpBtn">给我一点提示</button>
+      <span class="tip" id="tipText">先点击“准备出发”。</span>
+    </div>
+
+    <div class="interaction-row">
+      <section class="panel">
+        <h2>背包：已拾取的碎片</h2>
+        <div class="fragment-list" id="bag"><span class="tip">第一次相遇前，需要先集齐 6 张非时间碎片。</span></div>
+      </section>
+      <section class="panel">
+        <h2>题目板：整理你已得到的信息</h2>
+        <div class="board">
+          <div class="dropzone" data-zone="given"><h3>已知信息</h3><span class="hint">速度、距离放在这里</span></div>
+          <div class="dropzone" data-zone="question"><h3>要求的问题</h3><span class="hint">要找的量放在这里</span></div>
+          <div class="dropzone" data-zone="formula"><h3>可以使用的公式</h3><span class="hint">公式碎片放在这里</span></div>
+          <div class="dropzone" data-zone="key"><h3>关键条件</h3><span class="hint">发现关键条件后会出现</span></div>
+        </div>
+        <p class="board-note" id="boardNote">拖拽用于整理思路；当六张题目信息和关键条件都放进正确区域后，才会拼出解题过程。行程不需要重新开始。</p>
+      </section>
+    </div>
+
+    <section class="panel time-panel" id="timePanel">
+      <div class="timeline-title"><h2>商队计时与信鸽时间池</h2><span class="tip" id="timeTip">商队只显示已消耗时间；时间碎片只会来自相遇后的信件。</span></div>
+      <div class="time-board">
+        <div class="time-dashboard">
+          <div class="elapsed-card"><small>商队已消耗时间</small><div class="elapsed-value" id="elapsedTime">0 时 0 分 0 秒</div><div class="elapsed-meter"><i id="elapsedBar"></i></div><small id="elapsedDetail">走了 0 / 1200 米</small></div>
+          <div class="pool-card"><small>信鸽时间池累计</small><div class="pool-total" id="poolTotal">还没有拾取时间碎片。</div><small>每块碎片显示为具体的时、分、秒，不使用分数表示。</small></div>
+        </div>
+        <div class="time-lane"><div class="lane-label">时间池</div><div class="track" id="pigeonTrack"><span class="tip">第一次相遇后，点击信鸽旁的信件来收取时间。</span></div></div>
+        <div class="meeting-banner" id="meetingBanner"></div>
+      </div>
+      <div class="controls"><button class="btn secondary" id="discoverBtn" disabled>我已发现关键条件</button><span class="tip">可在任意一次相遇后尝试判断；集齐 10 次时间碎片也会自动获得关键条件。</span></div>
+    </section>
+
+    <section class="answer-card" id="answerCard">
+      <h2>解题过程已经拼完整了！</h2>
+      <div><span class="equation">商队用时 = 1200 ÷ 60 = 20（分）</span></div>
+      <div><span class="equation">关键条件：信鸽运动时间 = 商队运动时间 = 20（分）</span></div>
+      <div><span class="equation">信鸽总路程 = 120 × 20 = 2400（米）</span></div>
+      <div class="answer">答案：信鸽一共飞了 2400 米</div>
+      <p class="congrats" id="answerCongrats">🎉 恭喜通关！</p>
+    </section>
+
+    <p class="footer-note">教学提示：六张非时间碎片都设置在第一次相遇前。前 9 次收取时间碎片后，主游戏画面会把当前相遇点到市集的实际剩余路段横向拉伸到整条道路宽度；第 10 封汇总信收取后，商队和信鸽直接到达市集。</p>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="modal">
+    <h2 id="quizTitle">选择你发现的关键条件</h2>
+    <p>商队和信鸽从同一时刻出发；商队到市集时，信鸽也停下。哪一项能直接帮助求出信鸽的总路程？</p>
+    <div class="choice-list">
+      <button class="choice" data-answer="wrong1">A. 信鸽每次折返的路程都相等。</button>
+      <button class="choice" data-answer="correct">B. 信鸽运动时间和商队运动时间相等。</button>
+      <button class="choice" data-answer="wrong2">C. 信鸽总路程和商队总路程相等。</button>
+    </div>
+    <div class="modal-feedback" id="quizFeedback"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const WORLD = 1200;
+  const CARAVAN_SPEED = 60; // 米/分
+  const PIGEON_SPEED = 120; // 米/分
+  const SIM_MINUTES_PER_SECOND = 2; // 20 分钟数学过程约用 10 秒操作时间
+  const EPS = 1e-8;
+
+  const infoFragments = [
+    {id:'distance', label:'起点到市集：1200 米', type:'given', icon:'🗺️', marker:100},
+    {id:'caravanSpeed', label:'商队速度：60 米/分', type:'given', icon:'🐪', marker:205},
+    {id:'pigeonSpeed', label:'信鸽速度：120 米/分', type:'given', icon:'🕊️', marker:320},
+    {id:'question', label:'要求：信鸽一共飞了多远？', type:'question', icon:'❓', marker:430},
+    {id:'formula1', label:'公式：时间 = 路程 ÷ 速度', type:'formula', icon:'⌛', formula:true, marker:545},
+    {id:'formula2', label:'公式：路程 = 速度 × 时间', type:'formula', icon:'📏', formula:true, marker:680}
+  ];
+
+  const state = {
+    phase:'intro', moving:false, distance:0, simTime:0, pigeonX:0, pigeonDir:1, viewStart:0,
+    infoIndex:0, picked:[], placed:{given:[],question:[],formula:[],key:[]},
+    awaitingPickup:false, pickup:null, encounterCount:0, timePieces:[], cameraAnimating:false, keyCondition:false, keySource:null, solved:false
+  };
+
+  const $ = s => document.querySelector(s);
+  const bag=$('#bag'), spark=$('#spark'), caravan=$('#caravan'), pigeon=$('#pigeon');
+  const note=$('#sceneNote'), tip=$('#tipText'), chapter=$('#chapter'), badge=$('#statusBadge');
+  const sceneEl=$('#scene'), routeMarker=$('#routeMarker'), roadZoomOverlay=$('#roadZoomOverlay'), cameraCaption=$('#cameraCaption');
+  const startBtn=$('#startBtn'), moveBtn=$('#moveBtn'), discoverBtn=$('#discoverBtn');
+  const meetingBanner=$('#meetingBanner'), quizModal=$('#quizModal'), quizFeedback=$('#quizFeedback'), boardEl=$('.board'), boardNote=$('#boardNote');
+
+  function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+  function currentView(){
+    const start=clamp(state.viewStart||0,0,Math.max(0,WORLD-1e-6));
+    const span=Math.max(WORLD-start,1e-6);
+    return {start, span, zoomed:start>0};
+  }
+  function mapX(meters){
+    const view=currentView();
+    return `${9.5 + (clamp(meters,view.start,WORLD)-view.start)/view.span*83}%`;
+  }
+  function formatMeters(m){
+    if(m >= 100) return `${Math.round(m)} 米`;
+    if(m >= 10) return `${m.toFixed(1)} 米`;
+    if(m >= 1) return `${m.toFixed(2)} 米`;
+    return `${(m*100).toFixed(1)} 厘米`;
+  }
+  function formatTime(minutes){
+    const totalSeconds = Math.max(0, minutes * 60);
+    const h = Math.floor(totalSeconds / 3600);
+    const min = Math.floor((totalSeconds % 3600) / 60);
+    let sec = totalSeconds % 60;
+    let secText;
+    if(Math.abs(sec - Math.round(sec)) < 0.005) secText = String(Math.round(sec));
+    else if(sec < 1) secText = sec.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+    else secText = sec.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+    return `${h} 时 ${min} 分 ${secText} 秒`;
+  }
+  function message(text){
+    const toast=$('#toast'); toast.textContent=text; toast.classList.add('show');
+    clearTimeout(message.timer); message.timer=setTimeout(()=>toast.classList.remove('show'),2200);
+  }
+  function setProgress(n){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<n));}
+  function updateViewHud(){
+    const view=currentView();
+    sceneEl.classList.toggle('zoomed',view.zoomed);
+    routeMarker.dataset.label=view.zoomed?'本段起点':'起点';
+    routeMarker.style.left='7%';
+  }
+  function renderWorld(){
+    caravan.style.left=mapX(state.distance); pigeon.style.left=mapX(state.pigeonX);
+    $('#caravanTag').style.left=`calc(${mapX(state.distance)} - 38px)`;
+    $('#pigeonTag').style.left=`calc(${mapX(state.pigeonX)} - 38px)`;
+    updateViewHud();
+  }
+  function renderDashboard(){
+    $('#elapsedTime').textContent=formatTime(state.simTime);
+    $('#elapsedBar').style.width=`${clamp(state.simTime/20*100,0,100)}%`;
+    $('#elapsedDetail').textContent=`走了 ${formatMeters(state.distance)} / 1200 米`;
+    const total=state.timePieces.reduce((sum,p)=>sum+p.minutes,0);
+    $('#poolTotal').innerHTML=state.timePieces.length
+      ? `当前累计：<strong>${formatTime(total)}</strong>`
+      : '还没有拾取时间碎片。';
+  }
+  function setMoving(on){
+    state.moving=Boolean(on && state.phase==='journey' && !state.awaitingPickup && !state.cameraAnimating && !state.solved);
+    moveBtn.classList.toggle('moving',state.moving);
+    moveBtn.textContent=state.moving?'正在前进 →':'按住前进 →';
+  }
+  function setMoveEnabled(on){moveBtn.disabled=!on;if(!on)setMoving(false);}
+  function showSpark(meters, top, kind, label, icon='✦'){
+    spark.style.left=mapX(meters); spark.style.top=top; spark.style.display='block'; spark.dataset.kind=kind;
+    spark.innerHTML=`<span class="inner">${icon}</span><span>${label}</span>`;
+  }
+  function hideSpark(){spark.style.display='none';}
+
+  function resetBoard(){
+    boardEl.classList.remove('complete');
+    boardNote.textContent='拖拽用于整理思路；当六张题目信息和关键条件都放进正确区域后，才会拼出解题过程。行程不需要重新开始。';
+    document.querySelectorAll('.dropzone').forEach(zone=>{
+      const labels={given:['已知信息','速度、距离放在这里'],question:['要求的问题','要找的量放在这里'],formula:['可以使用的公式','公式碎片放在这里'],key:['关键条件','发现关键条件后会出现']};
+      const [title,hint]=labels[zone.dataset.zone];
+      zone.innerHTML=`<h3>${title}</h3><span class="hint">${hint}</span>`; zone.classList.remove('active');
+    });
+  }
+  function resetGame(){
+    Object.assign(state,{phase:'intro',moving:false,distance:0,simTime:0,pigeonX:0,pigeonDir:1,viewStart:0,infoIndex:0,picked:[],placed:{given:[],question:[],formula:[],key:[]},awaitingPickup:false,pickup:null,encounterCount:0,timePieces:[],cameraAnimating:false,keyCondition:false,keySource:null,solved:false});
+    bag.innerHTML='<span class="tip">第一次相遇前，需要先集齐 6 张非时间碎片。</span>';
+    resetBoard(); hideSpark(); meetingBanner.classList.remove('show'); roadZoomOverlay.classList.remove('show'); roadZoomOverlay.style.left='9.5%'; roadZoomOverlay.style.width='0'; sceneEl.classList.remove('camera-zooming','arrived'); cameraCaption.classList.remove('show'); cameraCaption.textContent=''; $('#answerCard').classList.remove('show'); quizModal.classList.remove('show'); quizFeedback.textContent=''; quizFeedback.className='modal-feedback';
+    startBtn.disabled=false; startBtn.textContent='准备出发'; setMoveEnabled(false); discoverBtn.disabled=true; discoverBtn.textContent='我已发现关键条件';
+    note.innerHTML='第一次相遇点在前方。先沿路集齐除时间碎片外的所有碎片。'; tip.textContent='先点击“准备出发”。'; chapter.textContent='任务：准备出发'; badge.textContent='第 1 关 · 收集信息'; setProgress(1);
+    $('#pigeonTrack').innerHTML='<span class="tip">第一次相遇后，点击信鸽旁的信件来收取时间。</span>';
+    renderWorld(); renderDashboard();
+  }
+
+  function zoomRemainingRoad(onDone){
+    // 收取成功后，把当前画面中的“相遇点 → 市集”短路段直接拉伸到主场景整条道路宽度。
+    const oldView=currentView();
+    const oldLeft=9.5 + (clamp(state.distance,oldView.start,WORLD)-oldView.start)/oldView.span*83;
+    const oldWidth=Math.max(2,92.5-oldLeft);
+    const remaining=Math.max(0,WORLD-state.distance);
+    const relativeScale=remaining>EPS ? oldView.span/remaining : 1;
+
+    state.cameraAnimating=true;
+    setMoveEnabled(false);
+    sceneEl.classList.add('camera-zooming');
+    roadZoomOverlay.classList.remove('show');
+    roadZoomOverlay.style.left=`${oldLeft}%`;
+    roadZoomOverlay.style.width=`${oldWidth}%`;
+    void roadZoomOverlay.offsetWidth;
+
+    cameraCaption.innerHTML=`镜头拉近：剩余 <strong>${formatMeters(remaining)}</strong> 的路正在拉伸到整条道路宽度（本次约放大 <strong>${relativeScale.toFixed(relativeScale < 10 ? 1 : 0)} 倍</strong>）`;
+    cameraCaption.classList.add('show');
+    roadZoomOverlay.classList.add('show');
+
+    requestAnimationFrame(()=>{
+      // 更新主场景坐标：商队与信鸽随实际道路一起回到左侧本段起点，市集仍在右侧。
+      state.viewStart=state.distance;
+      renderWorld();
+      roadZoomOverlay.style.left='4%';
+      roadZoomOverlay.style.width='92%';
+    });
+
+    window.setTimeout(()=>{
+      roadZoomOverlay.classList.remove('show');
+      sceneEl.classList.remove('camera-zooming');
+      state.cameraAnimating=false;
+      window.setTimeout(()=>cameraCaption.classList.remove('show'),700);
+      if(onDone)onDone();
+    },820);
+  }
+
+  function addToBag(fragment){
+    bag.querySelector('.tip')?.remove();
+    const el=document.createElement('div');
+    el.className='fragment'+(fragment.formula?' formula':'')+(fragment.type==='key'?' key':'');
+    el.draggable=true; el.dataset.id=fragment.id; el.dataset.type=fragment.type;
+    el.textContent=`${fragment.icon} ${fragment.label}`;
+    el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',JSON.stringify(fragment)));
+    el.addEventListener('click',()=>message('把它拖到右侧相应区域，可以帮助整理思路。'));
+    bag.appendChild(el); state.picked.push(fragment);
+  }
+  function showInfoPickup(fragment){
+    state.awaitingPickup=true; setMoving(false); state.pickup={kind:'info',fragment};
+    showSpark(fragment.marker,'58%','info','拾取题目碎片');
+    note.innerHTML=`你发现了题目碎片：<strong>${fragment.icon} ${fragment.label}</strong>`;
+    tip.textContent='先点击拾取；商队会停在这里，时间也不会偷偷流走。';
+  }
+  function collectInfo(){
+    const fragment=state.pickup.fragment; addToBag(fragment); state.infoIndex++; state.pickup=null; state.awaitingPickup=false; hideSpark();
+    if(state.infoIndex === infoFragments.length){
+      chapter.textContent='任务：迎接第一次相遇'; badge.textContent='第 2 关 · 收齐条件'; setProgress(2);
+      note.innerHTML='六张非时间碎片已经全部集齐，而且都在第一次相遇前。现在直接从当前位置继续走，不会重新开始。';
+      tip.textContent='前方将第一次遇到信鸽；相遇时会出现第一块时间碎片。'; message('非时间碎片已集齐！');
+    }else{
+      note.innerHTML='碎片已放进背包。继续向前走，下一张碎片仍在第一次相遇点之前。'; tip.textContent='按住前进，继续收集。'; message('拾取成功！');
+    }
+    setMoveEnabled(true);
+  }
+
+  document.querySelectorAll('.dropzone').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('active')});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('active'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault();zone.classList.remove('active'); let data={};
+      try{data=JSON.parse(e.dataTransfer.getData('text/plain')||'{}')}catch(_){return}
+      if(!data.id)return; const expected=zone.dataset.zone;
+      if(data.type!==expected){message('这块碎片不属于这里。再看看它的作用。');return}
+      if(state.placed[expected].includes(data.id)){message('这块已经整理过了。');return}
+      zone.querySelector('.hint')?.remove(); const p=document.createElement('span'); p.className='fragment small placed'+(data.formula?' formula':'')+(data.type==='key'?' key':''); p.textContent=`${data.icon} ${data.label}`; zone.appendChild(p);
+      state.placed[expected].push(data.id); const origin=[...bag.querySelectorAll('.fragment')].find(x=>x.dataset.id===data.id); if(origin)origin.classList.add('locked');
+      if(!checkBoardCompletion()) message('整理成功。继续把其余碎片放到正确区域。');
+    });
+  });
+
+  const boardRequirements={
+    given:['distance','caravanSpeed','pigeonSpeed'],
+    question:['question'],
+    formula:['formula1','formula2'],
+    key:['keyCondition']
+  };
+  function boardIsComplete(){
+    return Object.entries(boardRequirements).every(([zone,ids])=>ids.every(id=>state.placed[zone].includes(id)));
+  }
+  function checkBoardCompletion(){
+    if(!state.keyCondition || state.solved || !boardIsComplete()) return false;
+    revealSolution();
+    return true;
+  }
+
+  function nextTimePiece(index){
+    if(index < 9){
+      const mins=40/Math.pow(3,index+1);
+      return {minutes:mins,label:`第 ${index+1} 次：${formatTime(mins)}`,detail:`第 ${index+1} 次相遇前，信鸽连续飞行的时间。`,infinity:false};
+    }
+    const used=state.timePieces.reduce((sum,p)=>sum+p.minutes,0);
+    const mins=Math.max(0,20-used);
+    return {minutes:mins,label:`第 10 封汇总信：${formatTime(mins)}`,detail:'第 10 次相遇后，后面极短的折返统一合并进这一封信。',infinity:true};
+  }
+  function addTimePiece(piece){
+    $('#pigeonTrack').querySelector('.tip')?.remove();
+    const el=document.createElement('div'); el.className='time-piece'+(piece.infinity?' infinity':''); el.textContent=piece.label; el.title=piece.detail;
+    $('#pigeonTrack').appendChild(el); state.timePieces.push(piece); renderDashboard();
+  }
+  function showMeetingPickup(){
+    const piece=nextTimePiece(state.encounterCount); state.awaitingPickup=true; setMoving(false); state.pickup={kind:'time',piece};
+    meetingBanner.classList.add('show'); meetingBanner.innerHTML=`第 ${state.encounterCount+1} 次相遇：信鸽带来一块<strong>${piece.label}</strong>的时间碎片。`;
+    chapter.textContent=`任务：收取第 ${state.encounterCount+1} 次时间碎片`; badge.textContent='第 3 关 · 相遇实验'; setProgress(3);
+    note.innerHTML=`商队与信鸽相遇了。此刻商队已走了 <strong>${formatTime(state.simTime)}</strong>。点击信件，把信鸽的时间放入时间池；收取后，游戏会立刻把剩余路程放大显示。`;
+    tip.textContent='时间碎片不会自动进入时间池，必须由你主动点击收取。'; renderWorld(); renderDashboard();
+    showSpark(state.pigeonX,'38%','time','收取时间碎片','✉');
+  }
+  function finishAtMarketAfterLastPiece(){
+    // 第 10 封是“后续所有极短折返”的汇总：收取后不再把极短剩余路程重新拉回左端，
+    // 而是直接把商队与信鸽放到市集右端，表现为两者在同一时刻停止。
+    state.simTime=20;
+    state.distance=WORLD;
+    state.pigeonX=WORLD;
+    state.pigeonDir=1;
+    state.viewStart=Math.min(state.viewStart,WORLD-1e-6);
+    sceneEl.classList.add('arrived');
+    renderWorld();
+    renderDashboard();
+    note.innerHTML='最后一封汇总信已把后面极短的折返时间补齐。现在商队和信鸽都已经到达市集。';
+    tip.textContent='不用再放大一小段路，也不用回到左侧；终点就在眼前。';
+  }
+
+  function collectTime(){
+    const piece=state.pickup.piece;
+    addTimePiece(piece);
+    hideSpark();
+    meetingBanner.classList.remove('show');
+    state.pickup=null;
+    state.awaitingPickup=false;
+    state.encounterCount++;
+    state.pigeonDir=1;
+    discoverBtn.disabled=state.keyCondition;
+
+    // 前 9 次相遇：把当前相遇点到市集的道路拉伸成下一段完整画面。
+    // 第 10 次是后续无穷多次极短折返的汇总，不再做“回到左端”的放大。
+    if(state.encounterCount >= 10){
+      finishAtMarketAfterLastPiece();
+      grantKeyCondition('自动获得：你完整收集了 10 次时间碎片。', 'tenPieces');
+      return;
+    }
+
+    note.innerHTML=`第 ${state.encounterCount} 块时间碎片已进入时间池。现在将主场景中的“这里到市集”这一段路直接放大。`;
+    tip.textContent='镜头拉近时商队会暂时停住；放大完成后可继续前进。';
+
+    zoomRemainingRoad(()=>{
+      note.innerHTML=`第 ${state.encounterCount} 块时间碎片已进入时间池。主游戏画面已经把下一段剩余路程放大；继续从左侧“本段起点”走向市集。`;
+      tip.textContent='现在可点击“我已发现关键条件”尝试判断，或继续收集下一次时间碎片。';
+      setMoveEnabled(true);
+      message(`已收取：${piece.label}；主场景中的剩余路段已放大。`);
+    });
+  }
+
+  function placeKeyFragment(){
+    // 关键条件不是普通背包碎片：只在右侧“关键条件”框中保留一份，避免重复显示。
+    const key={id:'keyCondition',type:'key',icon:'🔑',label:'关键条件：信鸽运动时间 = 商队运动时间'};
+    const zone=document.querySelector('.dropzone[data-zone="key"]');
+    zone.querySelector('.hint')?.remove();
+    zone.querySelectorAll('.fragment.key').forEach(el=>el.remove());
+    const p=document.createElement('span');
+    p.className='fragment small placed key';
+    p.textContent=`${key.icon} ${key.label}`;
+    zone.appendChild(p);
+    if(!state.placed.key.includes(key.id)) state.placed.key.push(key.id);
+  }
+  function grantKeyCondition(reason, source){
+    if(state.keyCondition)return;
+    state.keyCondition=true;
+    state.keySource=source || 'discovered';
+    setMoving(false);
+    quizModal.classList.remove('show');
+    discoverBtn.disabled=true;
+    discoverBtn.textContent='已获得关键条件';
+    placeKeyFragment(); chapter.textContent='任务：填满题目板'; badge.textContent='第 4 关 · 整理解题信息'; setProgress(4);
+    boardNote.textContent='关键条件已经获得。请把背包中的六张题目信息拖到右侧正确区域；题目板填满填对后，解题过程才会出现。';
+    if(state.distance>=WORLD-EPS){
+      note.innerHTML='商队和信鸽已经到达市集。关键条件已找到：<strong>信鸽运动时间 = 商队运动时间</strong>。现在把题目板填满填对，才能拼出解题过程。';
+      tip.textContent='关键条件已经在右侧；还需要整理其余题目信息。';
+      setMoveEnabled(false);
+    }else{
+      note.innerHTML='你找到了关键条件：<strong>信鸽运动时间 = 商队运动时间</strong>。请把背包里的题目信息拖到右侧题目板；填满填对后才会出现解题过程。';
+      tip.textContent='可以继续走，也可以先整理背包中的信息。';
+      setMoveEnabled(true);
+    }
+    message(reason);
+    checkBoardCompletion();
+  }
+
+  function revealSolution(){
+    state.solved=true;
+    setMoving(false);
+    setMoveEnabled(false);
+    boardEl.classList.add('complete');
+    chapter.textContent='任务完成：解题过程已拼完整';
+    badge.textContent='第 5 关 · 成功通关';
+    setProgress(4);
+    boardNote.textContent='题目板已经填满填对，解题过程已经拼出来了！';
+    note.innerHTML='题目板已经填满填对。现在可以顺着已整理的信息，完整得到信鸽的总路程。';
+    tip.textContent='你已完成信息整理与关键条件判断。';
+    $('#answerCongrats').textContent = state.keySource==='tenPieces'
+      ? '🎉 恭喜通关！你完整收集了 10 次时间碎片，从不断累积的时间中验证了“共同时间”这个关键条件。'
+      : '🎉 恭喜通关！你在收齐 10 次时间碎片前就发现了“共同时间”，用更简洁的方法完成了推理。';
+    $('#answerCard').classList.add('show');
+    message('题目板填满填对，解题过程已解锁！');
+  }
+
+  function advanceWorld(dtSeconds){
+    let remaining=dtSeconds*SIM_MINUTES_PER_SECOND;
+    while(remaining>EPS && state.phase==='journey' && !state.awaitingPickup && !state.cameraAnimating && !state.solved){
+      const now=state.simTime;
+      const candidates=[{type:'move',dt:remaining}];
+      const endDt=20-now; if(endDt>=0)candidates.push({type:'end',dt:endDt});
+      const nextInfo=infoFragments[state.infoIndex];
+      if(nextInfo){const infoDt=nextInfo.marker/CARAVAN_SPEED-now;if(infoDt>=-EPS)candidates.push({type:'info',dt:Math.max(0,infoDt),fragment:nextInfo});}
+      const boundaryDt=state.pigeonDir===1?(WORLD-state.pigeonX)/PIGEON_SPEED:state.pigeonX/PIGEON_SPEED;
+      if(boundaryDt>=-EPS)candidates.push({type:'boundary',dt:Math.max(0,boundaryDt)});
+      if(state.pigeonDir===-1){
+        const meetDt=(state.pigeonX-state.distance)/(PIGEON_SPEED+CARAVAN_SPEED);
+        if(meetDt>=-EPS)candidates.push({type:'meeting',dt:Math.max(0,meetDt)});
+      }
+      candidates.sort((a,b)=>a.dt-b.dt); const event=candidates[0]; const step=Math.min(remaining,event.dt);
+      if(step>EPS){
+        state.simTime+=step; state.distance=CARAVAN_SPEED*state.simTime; state.pigeonX+=state.pigeonDir*PIGEON_SPEED*step; remaining-=step;
+      }
+      if(event.type==='move'){renderWorld();renderDashboard();break;}
+      if(event.type==='info'){
+        state.distance=event.fragment.marker; state.simTime=state.distance/CARAVAN_SPEED; state.pigeonX=clamp(state.pigeonX,0,WORLD); renderWorld();renderDashboard();showInfoPickup(event.fragment);return;
+      }
+      if(event.type==='boundary'){
+        state.pigeonX=state.pigeonDir===1?WORLD:0; state.pigeonDir*=-1; renderWorld();continue;
+      }
+      if(event.type==='meeting'){
+        state.pigeonX=state.distance; renderWorld();renderDashboard();showMeetingPickup();return;
+      }
+      if(event.type==='end'){
+        state.simTime=20;state.distance=WORLD;state.pigeonX=WORLD;renderWorld();renderDashboard();setMoving(false);setMoveEnabled(false);
+        note.innerHTML='商队已经到达市集。若尚未发现关键条件，可以点击“我已发现关键条件”完成判断。';tip.textContent='回顾：两者从同一时刻出发，也在同一时刻停止。'; state.viewStart=Math.min(state.viewStart,WORLD-1e-6); renderWorld(); return;
+      }
+      // 处理零时间边界，避免卡住。
+      if(event.dt<=EPS){remaining=Math.max(0,remaining-EPS);}
+    }
+  }
+
+  spark.addEventListener('click',()=>{
+    if(!state.pickup)return;
+    if(state.pickup.kind==='info')collectInfo(); else collectTime();
+  });
+  startBtn.addEventListener('click',()=>{
+    if(state.phase!=='intro')return;
+    state.phase='journey'; startBtn.disabled=true; startBtn.textContent='旅程进行中'; setMoveEnabled(true);
+    note.innerHTML='现在由你控制商队前进。六张非时间碎片都在第一次相遇前，边走边拾取即可。';
+    tip.textContent='按住“前进”或键盘 → / D。商队走时，信鸽也同步飞行。'; message('出发！');
+  });
+  discoverBtn.addEventListener('click',()=>{
+    if(!state.timePieces.length){message('至少先收取一块时间碎片，再观察共同的开始和停止时刻。');return}
+    if(state.solved)return; quizFeedback.textContent='';quizFeedback.className='modal-feedback';quizModal.classList.add('show');setMoving(false);
+  });
+  document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{
+    const ans=btn.dataset.answer;
+    if(ans==='correct'){
+      quizFeedback.className='modal-feedback good';quizFeedback.textContent='正确！两者从同一时刻开始，到同一时刻停止，因此运动总时间相等。';
+      setTimeout(()=>grantKeyCondition('判断正确，获得关键条件碎片！', 'discovered'),450);
+    }else if(ans==='wrong1'){
+      quizFeedback.className='modal-feedback bad';quizFeedback.textContent='不对。每次折返的路程越来越短，并不相等；再想想两者共同的时间。';
+    }else{
+      quizFeedback.className='modal-feedback bad';quizFeedback.textContent='不对。信鸽比商队快，而且反复折返，它的总路程并不等于商队路程。';
+    }
+  }));
+  $('#replayBtn').addEventListener('click',()=>{resetGame();message('已回到出发点。')});
+  $('#helpBtn').addEventListener('click',()=>{
+    if(state.phase==='intro')message('先点击“准备出发”，再按住前进。');
+    else if(state.awaitingPickup && state.pickup?.kind==='info')message('先点击发光碎片，把题目条件放进背包。');
+    else if(state.awaitingPickup && state.pickup?.kind==='time')message('点击信鸽旁边的信件，时间才会进入时间池。');
+    else if(state.infoIndex<infoFragments.length)message(`还差 ${infoFragments.length-state.infoIndex} 张非时间碎片；它们全在第一次相遇前。`);
+    else if(state.timePieces.length)message('观察：商队和信鸽从同一时刻出发，也在同一时刻停止。');
+    else message('商队先到市集，信鸽也在同一时刻停下。');
+  });
+
+  function stopPointer(e){if(e)e.preventDefault();setMoving(false)}
+  moveBtn.addEventListener('pointerdown',e=>{e.preventDefault();moveBtn.setPointerCapture?.(e.pointerId);setMoving(true)});
+  moveBtn.addEventListener('pointerup',stopPointer);moveBtn.addEventListener('pointercancel',stopPointer);moveBtn.addEventListener('lostpointercapture',()=>setMoving(false));moveBtn.addEventListener('pointerleave',e=>{if(e.buttons===0)setMoving(false)});
+  window.addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key.toLowerCase()==='d')&&!e.repeat){e.preventDefault();setMoving(true)}});
+  window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){e.preventDefault();setMoving(false)}});
+  window.addEventListener('blur',()=>setMoving(false));
+
+  let last=performance.now();
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state.moving)advanceWorld(dt);requestAnimationFrame(frame)}
+  requestAnimationFrame(frame); resetGame();
+})();
+</script>
+</body>
+</html>
